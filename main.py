@@ -1,3 +1,4 @@
+import sys
 program_name = 'Pylog Sentinel'
 version = '0.1'
 log_file = 'logs/sample.log'
@@ -11,16 +12,23 @@ print(f'Log file: {log_file}')
 events = []
 failed_ips = []
 
-with open(log_file, 'r') as file:
-    for line in file:
-        parts = line.split()
-        status = parts[2]
-        events.append(status)
-        ip_address = parts[4]
-        ip_address = ip_address.replace('ip=', '')
-        if status == 'FAILED':
-            failed_ips.append(ip_address)
-            
+try:
+    with open(log_file, 'r') as file:
+        for line in file:
+            parts = line.split()
+            if len(parts) < 5:
+                print(f'[WARNING] Invalid log line skipped')
+            continue
+            status = parts[2]
+            events.append(status)
+            ip_address = parts[4]
+            ip_address = ip_address.replace('ip=', '')
+            if status == 'FAILED':
+                failed_ips.append(ip_address)
+except FileNotFoundError:
+    print(f'[ERROR] Log file not found: {log_file}')
+    sys.exit(1)
+
 ip_counts = {}
 
 for ip in failed_ips:
