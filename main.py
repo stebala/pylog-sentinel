@@ -4,20 +4,30 @@ log_file = 'logs/sample.log'
 failed_attempts = 0
 successful_attempts = 0
 
-print(f'{program_name}')
-print(f'Version: {version}')
+print(f'---{program_name}---')
+print(f'---Version: {version}---')
 print(f'Log file: {log_file}')
 
-events = [
-    'SUCCESS',
-    'FAILED',
-    'FAILED',
-    'SUCCESS',
-    'FAILED',
-    'FAILED',
-    'FAILED',
-    'SUCCESS'
-]
+events = []
+failed_ips = []
+
+with open(log_file, 'r') as file:
+    for line in file:
+        parts = line.split()
+        status = parts[2]
+        events.append(status)
+        ip_address = parts[4]
+        ip_address = ip_address.replace('ip=', '')
+        if status == 'FAILED':
+            failed_ips.append(ip_address)
+            
+ip_counts = {}
+
+for ip in failed_ips:
+    if ip in ip_counts:
+        ip_counts[ip] += 1
+    else:
+        ip_counts[ip] = 1
 
 total_events = len(events)
 print(f'Total events: {total_events}')
@@ -32,7 +42,6 @@ print(f'Successful attempts: {successful_attempts}')
 print(f'Failed attempts: {failed_attempts}')
 
 def calculate_failure_rate(failed_attempts, total_events):
-    # Calculate the failure rate
     if total_events == 0:
         return 0
     else:
@@ -40,15 +49,20 @@ def calculate_failure_rate(failed_attempts, total_events):
         return result
 
 failure_rate = calculate_failure_rate(failed_attempts, total_events)
-print(f'Failure rate: {failure_rate}%')
 
 if failed_attempts <= 4:
-    print('NORMAL')
+    print(f'[NORMAL] Failure rate: {failure_rate}%')
 elif failed_attempts <= 9:
-    print('WARNING')
+    print(f'[WARNING] Failure rate: {failure_rate}%')
 else:
-    print('CRITICAL')
+    print(f'[CRITICAL] Failure rate: {failure_rate}%')
 
-with open(log_file, 'r') as file:
-    for line in file:
-        print(line.strip())
+print('--- IP Threat Detection ---')
+
+for ip, count in ip_counts.items():
+    if count <= 4:
+        print(f'[NORMAL] {ip} - {count} failed attempts')
+    elif count <= 9:
+        print(f'[WARNING] {ip} - {count} failed attempts')
+    else:
+        print(f'[CRITICAL] {ip} - {count} failed attempts')
