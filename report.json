@@ -1,0 +1,13 @@
+{
+    "program": "Pylog Sentinel",
+    "version": "0.1",
+    "log_file": "logs/sample.log",
+    "total_events": 8,
+    "successful_attempts": 3,
+    "failed_attempts": 5,
+    "failure_rate": 62.5,
+    "severity": "WARNING",
+    "failed_ips": {
+        "192.0.2.25": 5
+    }
+}

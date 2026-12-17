@@ -1,4 +1,6 @@
 import sys
+import json
+
 program_name = 'Pylog Sentinel'
 version = '0.1'
 log_file = 'logs/sample.log'
@@ -103,3 +105,20 @@ print('--- IP Threat Detection ---')
 
 for ip, count in ip_counts.items():
     print(f'[{get_severity(count)}] {ip} - {count} failed attempts')
+
+report = {
+    'program' : program_name,
+    'version' : version,
+    'log_file' : log_file,
+    'total_events' : total_events,
+    'successful_attempts': successful_attempts,
+    'failed_attempts': failed_attempts,
+    'failure_rate': failure_rate,
+    'severity': get_severity(failed_attempts),
+    'failed_ips': ip_counts
+}
+
+with open('report.json', 'w') as file:
+    json.dump(report, file, indent=4)
+
+print('[INFO] Report saved to report.json')
