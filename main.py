@@ -18,13 +18,20 @@ try:
             parts = line.split()
             if len(parts) < 5:
                 print(f'[WARNING] Invalid log line skipped')
-            continue
+                continue
             status = parts[2]
-            events.append(status)
+            valid_statuses = {'SUCCESS', 'FAILED'}
+            if status not in valid_statuses:
+                print(f'[WARNING] Invalid status skipped')
+                continue
             ip_address = parts[4]
             ip_address = ip_address.replace('ip=', '')
+            if ip_address == '' or '.' not in ip_address:
+                print(f'[WARNING] Invalid IP address skipped')
+                continue
             if status == 'FAILED':
                 failed_ips.append(ip_address)
+            events.append(status)
 except FileNotFoundError:
     print(f'[ERROR] Log file not found: {log_file}')
     sys.exit(1)
