@@ -27,10 +27,18 @@ def is_valid_status(status):
         return False
 
 def is_valid_ip(ip_address):
-    if ip_address == '' or '.' not in ip_address:
+    octets = ip_address.split('.')
+    if len(octets) != 4:
         return False
-    else:
-        return True
+
+    for octet in octets:
+        if not octet.isdigit():
+            return False
+        number = int(octet)
+        if number < 0 or number > 255:
+            return False
+
+    return True
 
 try:
     with open(log_file, 'r') as file:
