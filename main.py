@@ -12,6 +12,26 @@ print(f'Log file: {log_file}')
 events = []
 failed_ips = []
 
+def get_severity(count):
+    if count <= 4:
+        return 'NORMAL'
+    elif count <= 9:
+        return 'WARNING'
+    else:
+        return 'CRITICAL'
+
+def is_valid_status(status):
+    if status == 'SUCCESS' or status == 'FAILED':
+        return True
+    else:
+        return False
+
+def is_valid_ip(ip_address):
+    if ip_address == '' or '.' not in ip_address:
+        return False
+    else:
+        return True
+
 try:
     with open(log_file, 'r') as file:
         for line in file:
@@ -20,18 +40,18 @@ try:
                 print(f'[WARNING] Invalid log line skipped')
                 continue
             status = parts[2]
-            valid_statuses = {'SUCCESS', 'FAILED'}
-            if status not in valid_statuses:
-                print(f'[WARNING] Invalid status skipped')
+            result = is_valid_status(status)
+            if result == False:
+                print(f'[WARNING] Invalid Status skipped')
                 continue
-            ip_address = parts[4]
-            ip_address = ip_address.replace('ip=', '')
-            if ip_address == '' or '.' not in ip_address:
+            ip_address = parts[4].replace('ip=', '')
+            if is_valid_ip(ip_address) == False:
                 print(f'[WARNING] Invalid IP address skipped')
                 continue
             if status == 'FAILED':
                 failed_ips.append(ip_address)
             events.append(status)
+
 except FileNotFoundError:
     print(f'[ERROR] Log file not found: {log_file}')
     sys.exit(1)
@@ -64,20 +84,10 @@ def calculate_failure_rate(failed_attempts, total_events):
         return result
 
 failure_rate = calculate_failure_rate(failed_attempts, total_events)
+print(f'[{get_severity(failed_attempts)}] Failure rate: {failure_rate}%')
 
-if failed_attempts <= 4:
-    print(f'[NORMAL] Failure rate: {failure_rate}%')
-elif failed_attempts <= 9:
-    print(f'[WARNING] Failure rate: {failure_rate}%')
-else:
-    print(f'[CRITICAL] Failure rate: {failure_rate}%')
 
 print('--- IP Threat Detection ---')
 
 for ip, count in ip_counts.items():
-    if count <= 4:
-        print(f'[NORMAL] {ip} - {count} failed attempts')
-    elif count <= 9:
-        print(f'[WARNING] {ip} - {count} failed attempts')
-    else:
-        print(f'[CRITICAL] {ip} - {count} failed attempts')
+    print(f'[{get_severity(count)}] {ip} - {count} failed attempts')
