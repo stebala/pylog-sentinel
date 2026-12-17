@@ -1,5 +1,7 @@
 import sys
 import json
+import os
+from datetime import datetime
 
 program_name = 'Pylog Sentinel'
 version = '0.1'
@@ -118,7 +120,12 @@ report = {
     'failed_ips': ip_counts
 }
 
-with open('report.json', 'w') as file:
+os.makedirs('reports', exist_ok=True)
+timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+filename = f'report_{timestamp}.json'
+filepath = os.path.join('reports', filename)
+
+with open(filepath, 'w') as file:
     json.dump(report, file, indent=4)
 
-print('[INFO] Report saved to report.json')
+print(f'[INFO] Report saved to {filepath}')
