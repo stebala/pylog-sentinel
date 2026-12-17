@@ -12,6 +12,17 @@ print(f'Log file: {log_file}')
 events = []
 failed_ips = []
 
+def count_failed_ips(failed_ips):
+    counts = {}
+    for ip in failed_ips:
+        if ip in counts:
+            counts[ip] += 1
+        else:
+            counts[ip] = 1
+    return counts
+
+
+   
 def get_severity(count):
     if count <= 4:
         return 'NORMAL'
@@ -64,13 +75,7 @@ except FileNotFoundError:
     print(f'[ERROR] Log file not found: {log_file}')
     sys.exit(1)
 
-ip_counts = {}
-
-for ip in failed_ips:
-    if ip in ip_counts:
-        ip_counts[ip] += 1
-    else:
-        ip_counts[ip] = 1
+ip_counts = count_failed_ips(failed_ips)
 
 total_events = len(events)
 print(f'Total events: {total_events}')
@@ -93,7 +98,6 @@ def calculate_failure_rate(failed_attempts, total_events):
 
 failure_rate = calculate_failure_rate(failed_attempts, total_events)
 print(f'[{get_severity(failed_attempts)}] Failure rate: {failure_rate}%')
-
 
 print('--- IP Threat Detection ---')
 
