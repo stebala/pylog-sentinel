@@ -1,8 +1,4 @@
-<p align="left">
-  <img src="assets/PylogSentinel.jpeg" alt="Pylog Sentinel logo" width="140">
-</p>
-
-# Pylog Sentinel
+# <img src="assets/PylogSentinel.png" alt="Pylog Sentinel logo" width="28"> Pylog Sentinel
 
 A lightweight Python CLI tool for analyzing authentication logs, detecting suspicious IP activity, and exporting structured JSON security reports.
 
