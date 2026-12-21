@@ -2,8 +2,6 @@
 
 A lightweight Python CLI tool for analyzing authentication logs, detecting suspicious IP activity, and exporting structured JSON security reports.
 
-Built as a portfolio project focused on SOC/cybersecurity workflows, modular code, and data validation.
-
 ## Features
 
 - **CLI input handling** via `sys.argv` with clear usage and `FileNotFoundError` handling
