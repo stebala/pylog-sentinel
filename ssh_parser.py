@@ -1,26 +1,42 @@
 import re
 import ipaddress
+from datetime import datetime
 
 FAILED_SSH_PATTERN = r'Failed password for (?:invalid user )?(\S+) from (\S+) port (\d+)'
 ACCEPTED_SSH_PATTERN = r'Accepted password for (\S+) from (\S+) port (\d+)'
+SYSLOG_TIMESTAMP_PATTERN = r'^([A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})'
 
 def is_valid_ip(ip_text):
     try:
         ipaddress.ip_address(ip_text)
         return True
     except ValueError:
-        return False 
+        return False
+
+def parse_timestamp(line):
+    match = re.search(SYSLOG_TIMESTAMP_PATTERN, line)
+    if not match:
+        return None
     
+    raw_ts = f'{datetime.now().year} {match.group(1)}'
+    try:
+        dt = datetime.strptime(raw_ts, '%Y %b %d %H:%M:%S')
+        return dt.isoformat()
+    except ValueError:
+        return None
+
 def parse_ssh_line(line):
     match = re.search(FAILED_SSH_PATTERN, line)
+    timestamp = parse_timestamp(line)
     if match:
         ip = match.group(2)
         if not is_valid_ip(ip):
             return None
         return {
+            'timestamp': timestamp,
             'status': 'FAILED',
             'user': match.group(1),
-            'ip': match.group(2),
+            'ip': ip,
             'port': int(match.group(3)),
         }
 
@@ -30,9 +46,10 @@ def parse_ssh_line(line):
         if not is_valid_ip(ip):
             return None
         return {
+            'timestamp': timestamp,
             'status': 'SUCCESS',
             'user': match.group(1),
-            'ip': match.group(2),
+            'ip': ip,
             'port': int(match.group(3)),
         }
 
@@ -50,4 +67,4 @@ sample_lines = [
 for line in sample_lines:
     event = parse_ssh_line(line)
     if event:
-        print(event)    
+        print(event) 
